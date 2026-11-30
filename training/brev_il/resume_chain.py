@@ -80,16 +80,34 @@ def main():
     assert gate['source_step'] == 65000
     budget = json.loads((root/'budget.json').read_text())
     assert budget['effective_batch'] == 4 and budget['microbatch'] == 4
-    targets = [65000] + list(range(75000, budget['total_steps'], 10000)) + [budget['total_steps']]
+    worker(['-c', "import torch,json; from pathlib import Path; c=torch.load('/il/weights/last.pt',map_location='cpu',mmap=True,weights_only=False); Path('/il/resume_step.json').write_text(json.dumps({'step':c['step']}))"])
+    current = json.loads((root/'resume_step.json').read_text())['step']
+    latest_report = max(root.glob('validation50-epoch-*.json'),
+                        key=lambda path: json.loads(path.read_text())['epoch'])
+    schedule_path = root/'validation_schedule.json'
+    schedule = json.loads(schedule_path.read_text()) if schedule_path.exists() else dict(
+        interval_seconds=12*3600, last_completed_at=latest_report.stat().st_mtime)
+    assert schedule['interval_seconds'] == 12*3600
+    write('validation_schedule.json', schedule)
+    targets = list(range((current//5000+1)*5000, budget['total_steps'], 5000)) + [budget['total_steps']]
     for target in targets:
         check_stop()
-        if target > 65000 and not (root/f'validation50-epoch-{target}.json').exists():
-            write('migration_status.json', dict(status='training', target_step=target, time=time.time()))
+        if target > current:
+            write('migration_status.json', dict(status='training', target_step=target, time=time.time(),
+                  validation_due_at=schedule['last_completed_at']+schedule['interval_seconds']))
+            started = time.monotonic()
             worker(['/il/continue.py', '--output', '/il/weights', '--microbatch', '4', '--steps', str(target)])
+            elapsed = time.monotonic()-started
+            write('throughput.json', dict(start_step=current, end_step=target, seconds=elapsed,
+                  seconds_per_step=elapsed/(target-current), includes_load_and_checkpoint_save=True))
+            current = target
         check_stop()
-        if not (root/f'validation50-epoch-{target}.json').exists():
+        due = time.time() >= schedule['last_completed_at']+schedule['interval_seconds']
+        if (due or target == budget['total_steps']) and not (root/f'validation50-epoch-{target}.json').exists():
             write('migration_status.json', dict(status='validating', step=target, time=time.time()))
             evaluate(target)
+            schedule['last_completed_at'] = time.time()
+            write('validation_schedule.json', schedule)
         retain()
     write('migration_status.json', dict(status='completed', step=budget['total_steps'], time=time.time()))
 

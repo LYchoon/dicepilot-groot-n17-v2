@@ -82,8 +82,12 @@ tail -f ~/workspace/bc-l40s-chain.log
 cat ~/workspace/dicepilot_il_120k_20261128/selection-excluding-S0.json
 ```
 
-The chain validates 65,000, then 75,000 / 85,000 / ... / 115,000 / 120,000,
-preserving the source run's 10,000-step validation interval and final endpoint.
+After the migration validation at 65,000, periodic validation is due every
+12 hours, checked at 5,000-step training segment boundaries (so it may run up
+to one segment later). Training completion always gets a final validation.
+The 120,000-step optimizer budget and 1,000-step resumable saves are unchanged.
+`validation_schedule.json` persists the clock across restarts; `throughput.json`
+records measured segment speed including checkpoint/load overhead.
 `weights/last.pt` contains resumable state; `weights/best-policy.pt` contains
 the best trainable policy parameters and requires the pinned NVIDIA base.
 The selection JSON records both latest and best steps, plus all seven task rates.
