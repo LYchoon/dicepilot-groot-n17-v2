@@ -45,3 +45,48 @@ the saved LR and RNG/sampler state. Measure batch-4 memory and throughput, save
 and resume a short run again, and run the unchanged fixed evaluation cases.
 Report seven-task scores excluding S0 and attach the step to the best score.
 No destination GPU validation or successful restart is claimed by this snapshot.
+
+## Rebuild and operate
+
+On the destination, authenticate to HF using `hf auth login` with access to the
+private datasets and gated NVIDIA models. Never place credentials in the repo.
+
+```bash
+cd ~/workspace/dicepilot-groot-n17-v2
+cp -an training/brev_il/workspace/. ~/workspace/
+docker build -t dicepilot-b:l40s training/brev_il
+docker pull nvcr.io/nvidia/isaac-lab:3.0.0-beta2
+# Run using an environment with huggingface_hub==0.36.2 installed:
+HF_HUB_DISABLE_XET=1 python training/brev_il/download_models.py
+HF_HUB_DISABLE_XET=1 python training/brev_il/download_data.py
+```
+
+The original simulator digest is
+`sha256:970621075d00059c309f847fa835709de3fa634537407a7009c586c97893d218`.
+Training keeps Python 3.12, torch 2.9.0+cu128, transformers 4.57.3,
+torchcodec 0.8.0, and flash-attn 2.8.3. Simulator and training run sequentially
+on GPU 0 of the new instance; no lab-server GPU is used.
+
+For this migration, `smoke_migration.py` waits for the captured download log's
+completion marker and the exact step-65000 checkpoint SHA-256. It runs a fresh
+two-step smoke, a one-step resumed smoke, and the unchanged fixed evaluation.
+It is a one-shot acceptance script, not a general checkpoint recovery tool.
+Do not restart it blindly after a failure; inspect its logs and saved step first.
+
+```bash
+cd ~/workspace/dicepilot-groot-n17-v2/training/brev_il
+python3 smoke_migration.py  # only on the prepared step-65000 destination
+# After migration_passed.json confirms GPU resume and fixed cases:
+nohup python3 -u resume_chain.py > ~/workspace/bc-l40s-chain.log 2>&1 < /dev/null &
+tail -f ~/workspace/bc-l40s-chain.log
+cat ~/workspace/dicepilot_il_120k_20261128/selection-excluding-S0.json
+```
+
+The chain validates 65,000, then 75,000 / 85,000 / ... / 115,000 / 120,000,
+preserving the source run's 10,000-step validation interval and final endpoint.
+`weights/last.pt` contains resumable state; `weights/best-policy.pt` contains
+the best trainable policy parameters and requires the pinned NVIDIA base.
+The selection JSON records both latest and best steps, plus all seven task rates.
+A `STOP` file in the training directory requests a stop at the next segment
+boundary. This does not interrupt an optimizer step or make the cloud instance
+stop billing.

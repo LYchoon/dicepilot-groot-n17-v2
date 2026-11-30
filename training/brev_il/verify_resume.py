@@ -33,7 +33,7 @@ for name in ['smoke65002.log', 'smoke65003.log']:
             continue
         if 'peak_allocated_gib' in record:
             records.append(record)
-assert {record['step'] for record in records} == {65001, 65003}
+assert {record['step'] for record in records} == {65001, 65002, 65003}
 report = dict(gpu_resume_verified=True, source_step=65000, tested_step=65003,
               effective_batch=4, added_sampled_chunks=12, measurements=records,
               optimizer_scheduler_preserved=True, auxiliary_heads_updated=True,

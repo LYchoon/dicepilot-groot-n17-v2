@@ -71,7 +71,7 @@ replace('''                pool = by_source[rng.integers(3)]
                 items.extend(added)''')
 replace('''        if step == 1 or step % 10 == 0:
             print(json.dumps(dict(step=step, action=logs[0], depth=logs[1], semantic=logs[2], gradient_norm=float(norm))), flush=True)''','''        torch.cuda.synchronize()
-        if step<=15010 or step==start+1 or step%10==0:
+        if step<=65010 or step==start+1 or step%10==0:
             print(json.dumps(dict(step=step,action=logs[0],depth=logs[1],semantic=logs[2],
                 gradient_norm=float(norm),seconds=time.monotonic()-step_started,
                 peak_allocated_gib=torch.cuda.max_memory_allocated()/2**30,
