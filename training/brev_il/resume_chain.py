@@ -68,6 +68,12 @@ def retain():
         temp.replace(weights/'best-policy.pt')
     assert (weights/'best-policy.pt').exists(), 'Best policy must be restored before training'
     write('selection-excluding-S0.json', dict(best=best, latest=latest, metric='seven_task_SR_excluding_S0'))
+    # Existing migration/baseline artifacts are preserved. New segment exports
+    # are redundant with resumable last unless selected as best.
+    for path in weights.glob('candidate-*.pt'):
+        step = int(path.stem.split('-')[1])
+        if step > 65003 and step != best['step']:
+            path.unlink()
     print(json.dumps(dict(best=best, latest=latest)), flush=True)
 
 
