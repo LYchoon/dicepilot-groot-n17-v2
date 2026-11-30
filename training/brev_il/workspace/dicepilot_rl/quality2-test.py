@@ -1,0 +1,19 @@
+exec(open('/rl/quality-test.py').read().split('cases=[')[0])
+updates={
+'/rtx/post/aa/op':0,
+'/rtx-transient/dldenoiser/enabled':False,
+}
+for tag, s in [
+ ('reset-aaoff',updates),
+ ('only-rr',{'/rtx-transient/dldenoiser/enabled':True,'/rtx-transient/post/aa/limitedOps':True}),
+ ('old-denoise',{'/rtx-transient/post/aa/limitedOps':False,'/rtx-transient/dldenoiser/enabled':False,'/rtx/directLighting/sampledLighting/denoisingTechnique':1}),
+ ('accum',{'/rtx/directLighting/sampledLighting/denoisingTechnique':2}),
+ ('denoise3',{'/rtx/directLighting/sampledLighting/denoisingTechnique':3}),
+ ('denoise4',{'/rtx/directLighting/sampledLighting/denoisingTechnique':4}),
+ ('irradiance',{'/rtx/directLighting/sampledLighting/denoisingTechnique':0,'/rtx/directLighting/sampledLighting/irradiance/denoiser/enabled':True}),
+ ('analyze-no-gi',{'/rtx/indirectDiffuse/enabled':False}),
+ ('analyze-no-dl',{'/rtx/indirectDiffuse/enabled':True,'/rtx/directLighting/sampledLighting/enabled':False}),
+ ('analyze-dl4',{'/rtx/directLighting/sampledLighting/enabled':True,'/rtx/directLighting/sampledLighting/samplesPerPixel':4}),
+ ('restore',{'/rtx/directLighting/sampledLighting/samplesPerPixel':1,'/rtx-transient/dldenoiser/enabled':True})
+]:
+    conn.send(('render_probe',(s,80)));measure(tag,conn.recv())

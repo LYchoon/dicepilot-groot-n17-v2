@@ -1,0 +1,1 @@
+{"total_steps":120000,"original_BC_steps":15000,"additional_steps":105000,"effective_batch":64,"microbatch":8,"backbone_base_lr":0.000002,"action_aux_base_lr":0.00002,"extension_requires_budget_change":240000}

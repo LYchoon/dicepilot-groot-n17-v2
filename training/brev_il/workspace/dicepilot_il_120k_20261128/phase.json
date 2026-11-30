@@ -1,0 +1,8 @@
+{
+  "name": "success_2888",
+  "manifest": "/il/episodes.json",
+  "start_step": 15000,
+  "manifest_sha256": "188246f8ce2e21576e9b125f8f9eef08ce697e9af3f22afc3cf0cc46ad860c34",
+  "recovery_ratio": 0.0,
+  "train_episodes": 2888
+}

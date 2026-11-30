@@ -1,0 +1,364 @@
+{
+ "version": "instructions_v1.2",
+ "note": "Instruction bank for Level 1 (Find & Place) and Level 2 (Reorient). {t} = phrase naming the target die, {g} = goal number. Templates under 'heldout' are never sampled for training data; keep them for the unseen-wording evaluation (proposal 1.3 (3)). Written by Claude on 2026-11-10; edit freely, then bump 'version'. v1.1 (2026-11-20): colour 'natural' (unpainted wooden die) added; nothing else changed. v1.2 (2026-11-20): Level 3 (Pose & Place, scenarios S0-S6): {f} = number that must face the robot; subtasks for slot P and for the two stop cases.",
+ "canonical": {
+  "1": "Pick {t} and place it in the target zone.",
+  "2": "Flip {t} so that {g} is on top.",
+  "3": "Put {t} in slot P with {g} on top and {f} facing the robot."
+ },
+ "en": {
+  "colours": {
+   "red": [
+    "red"
+   ],
+   "yellow": [
+    "yellow"
+   ],
+   "green": [
+    "green"
+   ],
+   "blue": [
+    "blue"
+   ],
+   "natural": [
+    "natural wood",
+    "unpainted",
+    "plain wooden"
+   ]
+  },
+  "numbers": {
+   "1": [
+    "1",
+    "one"
+   ],
+   "2": [
+    "2",
+    "two"
+   ],
+   "3": [
+    "3",
+    "three"
+   ],
+   "4": [
+    "4",
+    "four"
+   ],
+   "5": [
+    "5",
+    "five"
+   ],
+   "6": [
+    "6",
+    "six"
+   ]
+  },
+  "target": {
+   "colour": {
+    "train": [
+     "the {c} die",
+     "the {c} dice",
+     "the {c} cube",
+     "the {c} one",
+     "the die that is {c}"
+    ],
+    "heldout": [
+     "the {c} block",
+     "the {c}-coloured die"
+    ]
+   },
+   "number": {
+    "train": [
+     "the die showing {n}",
+     "the die with {n} on top",
+     "the die that shows {n}",
+     "the die whose top face is {n}",
+     "the die with {n} facing up",
+     "the cube with {n} on its top face"
+    ],
+    "heldout": [
+     "the die that has {n} up",
+     "the die whose upper face reads {n}"
+    ]
+   },
+   "colour_number": {
+    "train": [
+     "the {c} die showing {n}",
+     "the {c} die with {n} on top",
+     "the {c} die that shows {n}",
+     "the {c} die whose top face is {n}",
+     "the {c} cube with {n} facing up",
+     "the {c} one with {n} on top"
+    ],
+    "heldout": [
+     "the {c} die that has {n} up",
+     "the {c} block showing {n}"
+    ]
+   }
+  },
+  "1": {
+   "train": [
+    "Pick {t} and place it in the target zone.",
+    "Pick up {t} and put it in the target zone.",
+    "Pick up {t} and place it inside the white square.",
+    "Move {t} into the target zone.",
+    "Move {t} to the white square.",
+    "Put {t} in the target zone.",
+    "Put {t} inside the taped square.",
+    "Place {t} in the marked zone.",
+    "Place {t} inside the white box on the mat.",
+    "Grab {t} and drop it in the target zone.",
+    "Grab {t} and set it down inside the white square.",
+    "Take {t} and put it in the target area.",
+    "Take {t} over to the marked square.",
+    "Find {t} and place it in the target zone.",
+    "Find {t}, then move it into the white square.",
+    "Bring {t} to the target zone.",
+    "Carry {t} to the taped zone and put it down.",
+    "Please put {t} in the target zone.",
+    "Could you move {t} into the white square?",
+    "I need {t} in the target zone.",
+    "Get {t} and leave it inside the marked square.",
+    "Relocate {t} to the target zone.",
+    "Set {t} down in the target zone.",
+    "Transfer {t} into the white square."
+   ],
+   "heldout": [
+    "Deliver {t} to the goal area.",
+    "Would you place {t} within the taped box?",
+    "Have {t} end up in the white frame.",
+    "Lift {t} and release it over the target square.",
+    "The target zone should contain {t}.",
+    "Go and fetch {t}, and put it down in the marked region."
+   ]
+  },
+  "2": {
+   "train": [
+    "Flip {t} so that {g} is on top.",
+    "Flip {t} so {g} faces up.",
+    "Flip {t} to show {g}.",
+    "Turn {t} so that {g} is on top.",
+    "Turn {t} until {g} faces up.",
+    "Turn {t} over so its top face is {g}.",
+    "Rotate {t} so that {g} is on top.",
+    "Rotate {t} so the top face shows {g}.",
+    "Rotate {t} until {g} is facing up.",
+    "Reorient {t} so that {g} is on top.",
+    "Reorient {t} to have {g} facing up.",
+    "Roll {t} so that {g} ends up on top.",
+    "Roll {t} over until {g} is facing up.",
+    "Make {t} show {g} on top.",
+    "Make the top face of {t} a {g}.",
+    "Change {t} so that its top number is {g}.",
+    "Adjust {t} so {g} is the top face.",
+    "Set {t} with {g} facing up.",
+    "Get {g} on the top face of {t}.",
+    "Bring {g} to the top of {t}.",
+    "Please flip {t} so that {g} is on top.",
+    "Could you turn {t} so that {g} faces up?",
+    "I want {t} to show {g} on top.",
+    "Put {t} down again with {g} on top."
+   ],
+   "heldout": [
+    "Tip {t} over so the upper face reads {g}.",
+    "Have {t} display {g} upward.",
+    "Would you reposition {t} with {g} uppermost?",
+    "The top of {t} should be {g}.",
+    "Spin {t} around until you see {g} on top.",
+    "Leave {t} with {g} pointing at the ceiling."
+   ]
+  },
+  "3": {
+   "train": [
+    "Put {t} in the small square with {g} on top and {f} facing the robot.",
+    "Place {t} in slot P so that {g} is on top and {f} faces the robot.",
+    "Move {t} into the small square, {g} up and {f} toward the robot.",
+    "Set {t} in the target slot with {g} facing up and {f} facing the robot.",
+    "Place {t} inside the small box with {g} on top and {f} toward the arm.",
+    "Put {t} into slot P, top face {g}, front face {f}.",
+    "Turn {t} so that {g} is on top and {f} faces the robot, then put it in the small square.",
+    "Orient {t} with {g} up and {f} toward the robot and place it in slot P.",
+    "Get {t} into the small square with {g} on top and {f} on the side facing the robot.",
+    "I want {t} in the target slot with {g} on top and {f} in front.",
+    "Place {t} in the small square: {g} on top, {f} facing the robot.",
+    "Put {t} in slot P with {g} facing up and {f} at the front.",
+    "Make {t} sit in the small box with {g} up and {f} toward the robot.",
+    "Move {t} to slot P and leave it with {g} on top and {f} facing the robot.",
+    "Rotate {t} until {g} is on top and {f} faces the robot, and set it in the small square.",
+    "Put {t} in the small square so the top shows {g} and the front shows {f}.",
+    "Place {t} into the target slot, {g} on top and {f} facing the robot.",
+    "Bring {t} to slot P with {g} up and {f} facing the robot.",
+    "Put {t} down in the small square with {g} on top and {f} facing the arm.",
+    "Position {t} in slot P so that {g} is on top and {f} is in front."
+   ],
+   "heldout": [
+    "Seat {t} in the little square with {g} uppermost and {f} toward the robot.",
+    "Could you put {t} in slot P, {g} up, {f} facing the robot?",
+    "{t} goes in the small square: {g} on top, {f} facing the robot.",
+    "Leave {t} in the target slot with {g} showing on top and {f} facing the arm.",
+    "Fit {t} into the small box so {g} faces up and {f} faces the robot."
+   ]
+  }
+ },
+ "zh": {
+  "colours": {
+   "red": [
+    "紅色",
+    "紅"
+   ],
+   "yellow": [
+    "黃色",
+    "黃"
+   ],
+   "green": [
+    "綠色",
+    "綠"
+   ],
+   "blue": [
+    "藍色",
+    "藍"
+   ],
+   "natural": [
+    "原木色",
+    "原木",
+    "木頭原色"
+   ]
+  },
+  "numbers": {
+   "1": [
+    "1",
+    "一"
+   ],
+   "2": [
+    "2",
+    "二"
+   ],
+   "3": [
+    "3",
+    "三"
+   ],
+   "4": [
+    "4",
+    "四"
+   ],
+   "5": [
+    "5",
+    "五"
+   ],
+   "6": [
+    "6",
+    "六"
+   ]
+  },
+  "target": {
+   "colour": {
+    "train": [
+     "{c}骰子",
+     "{c}的骰子",
+     "{c}那顆骰子",
+     "{c}方塊"
+    ],
+    "heldout": [
+     "{c}的那一顆"
+    ]
+   },
+   "number": {
+    "train": [
+     "頂面是 {n} 的骰子",
+     "{n} 朝上的骰子",
+     "上面數字是 {n} 的骰子",
+     "頂面數字為 {n} 的那顆骰子"
+    ],
+    "heldout": [
+     "朝上那面是 {n} 的骰子"
+    ]
+   },
+   "colour_number": {
+    "train": [
+     "頂面是 {n} 的{c}骰子",
+     "{n} 朝上的{c}骰子",
+     "上面數字是 {n} 的{c}骰子",
+     "{c}且頂面為 {n} 的骰子"
+    ],
+    "heldout": [
+     "朝上那面是 {n} 的{c}骰子"
+    ]
+   }
+  },
+  "1": {
+   "train": [
+    "把{t}夾起來放到目標區。",
+    "把{t}放進目標區。",
+    "把{t}移到白色方框裡。",
+    "請將{t}放到目標區。",
+    "請把{t}放進白色方框。",
+    "夾取{t}並放到指定區域。",
+    "將{t}搬到目標區域。",
+    "找到{t}，然後放到目標區。",
+    "拿起{t}放到白框裡面。",
+    "把{t}移動到標示的方框內。",
+    "幫我把{t}放到目標區。",
+    "將{t}放置於目標區內。"
+   ],
+   "heldout": [
+    "麻煩把{t}送到白色框框裡。",
+    "目標區裡要放{t}。",
+    "{t}要移到貼膠帶的方格內。"
+   ]
+  },
+  "2": {
+   "train": [
+    "把{t}翻到 {g} 朝上。",
+    "把{t}翻面，讓 {g} 在上面。",
+    "將{t}翻成 {g} 朝上。",
+    "請把{t}轉到頂面是 {g}。",
+    "轉動{t}，讓 {g} 朝上。",
+    "把{t}的頂面換成 {g}。",
+    "調整{t}，使 {g} 朝上。",
+    "讓{t}的上面變成 {g}。",
+    "將{t}調整為頂面數字 {g}。",
+    "幫我把{t}翻到 {g} 那一面朝上。",
+    "翻轉{t}直到 {g} 朝上。",
+    "把{t}重新擺成 {g} 在上。"
+   ],
+   "heldout": [
+    "麻煩讓{t}露出 {g} 這一面。",
+    "{t}的朝上面要改成 {g}。",
+    "把{t}滾一下，最後 {g} 在最上面。"
+   ]
+  },
+  "3": {
+   "train": [
+    "把{t}放進小方框，{g} 朝上、{f} 朝向機械手臂。",
+    "將{t}放到 P 格，讓 {g} 在上面、{f} 朝向手臂。",
+    "把{t}轉成 {g} 朝上、{f} 朝向機械手臂，再放進小方框。",
+    "把{t}擺進目標格，上面是 {g}，面向手臂的是 {f}。",
+    "請把{t}放在小方框裡，{g} 朝上，{f} 朝前。",
+    "將{t}移到 P 格，頂面 {g}、前面 {f}。",
+    "把{t}放進目標格，{g} 在上、{f} 朝機械手臂。",
+    "讓{t}以 {g} 朝上、{f} 面向手臂的方向放進小方框。",
+    "把{t}調整成 {g} 朝上、{f} 朝前，放到 P 格。",
+    "將{t}放入小方框，使 {g} 朝上且 {f} 朝向機械手臂。"
+   ],
+   "heldout": [
+    "麻煩把{t}擺到小格子裡，{g} 朝上、{f} 對著手臂。",
+    "{t}要放進 P 格：上面 {g}，前面 {f}。",
+    "把{t}安置在目標格中，頂面為 {g}，正面朝手臂的是 {f}。"
+   ]
+  }
+ },
+ "subtasks": {
+  "note": "Skill-level commands (what System 2 would send to a System 1 skill policy). {t} as above; {p} = place name.",
+  "grasp": "grasp {t}",
+  "move_zone": "move the die to the target zone",
+  "place_zone": "place the die in the target zone",
+  "move_station": "move the die to the flip station",
+  "rotate": "rotate the die {deg} degrees about the vertical axis and put it down",
+  "flip": "tilt the die and release it so that {g} comes up",
+  "home": "return to the home pose",
+  "move_slot": "move the die to slot P",
+  "place_slot": "turn the die {deg} degrees and place it in slot P",
+  "done": "the goal is met; stay at the home pose",
+  "absent": "no die matches the description; stay at the home pose",
+  "put_slot": "place the die in slot P"
+ }
+}

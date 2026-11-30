@@ -1,0 +1,3 @@
+#!/bin/bash
+export PYTHONPATH=/rl/lab23-src/isaaclab_contrib:$PYTHONPATH
+exec /workspace/isaaclab/_isaac_sim/python.sh -u /rl/production-sim.py --headless --device cpu --count 4 --kit_args="--/renderer/multiGpu/enabled=false --/persistent/rtx/modes/rt/enabled=true --/persistent/rtx/modes/rt2/enabled=false --/rtx/rendermode=RaytracedLighting"
