@@ -10,6 +10,10 @@ for repo, revision in [
     ('nvidia/Cosmos-Reason2-2B', '9ce19a195e423419c349abfc86fd07178b230561'),
 ]:
     snapshot_download(repo, revision=revision, cache_dir=cache, max_workers=2)
+    # GR00T's processor requests the repo name offline without a revision.
+    reference = cache / ('models--' + repo.replace('/', '--')) / 'refs/main'
+    reference.parent.mkdir(parents=True, exist_ok=True)
+    reference.write_text(revision)
 for repo, revision, folder, filename, expected in [
     ('openai/clip-vit-base-patch16', '57c216476eefef5ab752ec549e440a49ae4ae5f3',
      'clip', 'pytorch_model.bin', 'ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0'),
