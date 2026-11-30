@@ -25,7 +25,16 @@ for directory in ['dicepilot_rl/production', 'dicepilot_rl/kit6-cache',
 model = workspace/'dicepilot_rl/kit/model'
 snapshot = workspace/'dicepilot_b/base/model_cache/hub/models--nvidia--GR00T-N1.7-3B/snapshots/373d34e2723d928870157d07dc216a19a624b5bb'
 container_snapshot = Path('/mnt/HDD3/LY/dicepilot_groot_20261117/model_cache/hub')/snapshot.relative_to(workspace/'dicepilot_b/base/model_cache/hub')
-links = [(model/p.name, container_snapshot/p.name) for p in snapshot.iterdir() if p.is_file()]
+model_files = ['wandb_config.json', 'NOTICE', 'config.json', 'LICENSE',
+               'model-00001-of-00002.safetensors', 'model-00002-of-00002.safetensors',
+               'model.safetensors.index.json', 'trainer_state.json']
+# Match the source inference directory: a base processor at the root would
+# override the custom DicePilot processor/ subdirectory.
+for path in model.iterdir():
+    if path.name not in model_files + ['processor']:
+        assert path.is_symlink(), path
+        path.unlink()
+links = [(model/name, container_snapshot/name) for name in model_files]
 links += [(model/'processor', Path('/work/train/processor')),
           (root/'model', Path('/rl/kit/model')), (root/'weights/processor', Path('/work/train/processor'))]
 for target, source in links:
