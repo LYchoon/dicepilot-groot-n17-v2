@@ -1,6 +1,7 @@
 """Run isolated L40S training/evaluation with the original container paths."""
 import subprocess
 import sys
+import os
 from pathlib import Path
 
 workspace = Path.home() / 'workspace'
@@ -11,7 +12,7 @@ cache = '/mnt/HDD3/LY/dicepilot_groot_20261117'
 
 def worker(arguments):
     command = ['docker', 'run', '--rm', '--name', 'dicepilot-il-120k-worker',
-               '--gpus', 'device=0', '--shm-size=12g']
+               '--gpus', 'device=0', '--shm-size=12g', '--user', f'{os.getuid()}:{os.getgid()}']
     for value in ['HOME=/work', 'HF_HUB_OFFLINE=1', 'TRANSFORMERS_OFFLINE=1',
                   f'HF_HUB_CACHE={cache}/model_cache/hub', 'GROOT_PATCH_MISTRAL=1',
                   'NO_ALBUMENTATIONS_UPDATE=1', 'OMP_NUM_THREADS=4']:
