@@ -1,0 +1,36 @@
+"""Restore original container-visible paths without overwriting last.pt."""
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+workspace = Path.home() / 'workspace'
+recipe = Path(__file__).resolve().parent
+root = workspace / 'dicepilot_il_120k_20261128'
+manifest = workspace / 'dicepilot_augmentation_20261127/il_manifest_2888/episodes.json'
+phase = json.loads((root/'phase.json').read_text())
+assert hashlib.sha256(manifest.read_bytes()).hexdigest() == phase['manifest_sha256']
+rows = json.loads(manifest.read_text())
+assert sum(row['split']=='train' for row in rows) == 2888
+original = json.loads((workspace/'dicepilot_b/code/episodes.json').read_text())
+assert rows[:len(original)] == original
+assert len(original) == 1140 and len(rows) == 3140
+shutil.copy2(manifest, root/'episodes.json')
+shutil.copy2(recipe/'migration/continue_batch4.py', root/'continue.py')
+shutil.copy2(recipe/'migration/budget.json', root/'budget.json')
+for directory in ['dicepilot_rl/production', 'dicepilot_rl/kit6-cache',
+                  'dicepilot_rl/ppo_reward_v2_20261128/run', 'dicepilot_rl/kit/model']:
+    (workspace/directory).mkdir(parents=True, exist_ok=True)
+model = workspace/'dicepilot_rl/kit/model'
+snapshot = workspace/'dicepilot_b/base/model_cache/hub/models--nvidia--GR00T-N1.7-3B/snapshots/373d34e2723d928870157d07dc216a19a624b5bb'
+container_snapshot = Path('/mnt/HDD3/LY/dicepilot_groot_20261117/model_cache/hub')/snapshot.relative_to(workspace/'dicepilot_b/base/model_cache/hub')
+links = [(model/p.name, container_snapshot/p.name) for p in snapshot.iterdir() if p.is_file()]
+links += [(model/'processor', Path('/work/train/processor')),
+          (root/'model', Path('/rl/kit/model')), (root/'weights/processor', Path('/work/train/processor'))]
+for target, source in links:
+    if target.is_symlink():
+        assert target.readlink() == source, target
+    else:
+        assert not target.exists(), target
+        target.symlink_to(source)
+print('LAYOUT_READY: original index, 2888 train episodes, batch transition 65000 -> 65001')
