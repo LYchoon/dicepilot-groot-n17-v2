@@ -1,9 +1,25 @@
 """Download pinned data/assets from HF; leave resumable checkpoints untouched."""
 import hashlib
 import json
+import time
 from pathlib import Path
 
-from huggingface_hub import snapshot_download
+from huggingface_hub import snapshot_download as download
+from huggingface_hub.errors import HfHubHTTPError
+
+
+def snapshot_download(*args, **kwargs):
+    for attempt in range(8):
+        try:
+            return download(*args, max_workers=1, **kwargs)
+        except HfHubHTTPError as error:
+            if error.response.status_code not in (429, 500, 502, 503, 504):
+                raise
+            if attempt == 7:
+                raise
+            delay = max(330, int(error.response.headers.get('Retry-After', '0')))
+            print(f'HF rate/server limit; retaining downloads and waiting {delay}s', flush=True)
+            time.sleep(delay)
 
 workspace = Path.home() / 'workspace'
 augmentation = workspace / 'dicepilot_augmentation_20261127'
