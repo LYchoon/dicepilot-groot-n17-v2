@@ -76,6 +76,7 @@ def main():
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     gate = json.loads((root/'migration_passed.json').read_text())
     assert gate['gpu_resume_verified'] and gate['effective_batch'] == 4
+    assert gate['fixed_cases_verified']
     assert gate['source_step'] == 65000
     budget = json.loads((root/'budget.json').read_text())
     assert budget['effective_batch'] == 4 and budget['microbatch'] == 4
