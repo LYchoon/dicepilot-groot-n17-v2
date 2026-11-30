@@ -1,6 +1,7 @@
 """Restore original container-visible paths without overwriting last.pt."""
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -33,4 +34,15 @@ for target, source in links:
     else:
         assert not target.exists(), target
         target.symlink_to(source)
+archive = workspace/'dicepilot_hf_archive'
+for step in [45000, 65000]:
+    target = root/'weights'/f'candidate-{step}.pt'
+    source = archive/f'checkpoints/bc-step{step}/policy.pt'
+    assert source.is_file(), source
+    if not target.exists():
+        os.link(source, target)
+for source in (archive/'experiments/bc120k_20261128').glob('validation50-epoch-*.json'):
+    target = root/source.name
+    if not target.exists():
+        shutil.copy2(source, target)
 print('LAYOUT_READY: original index, 2888 train episodes, batch transition 65000 -> 65001')
