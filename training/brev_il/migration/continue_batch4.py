@@ -13,7 +13,7 @@ import time
 from collections import Counter
 phase=json.loads(Path('/il/phase.json').read_text())
 budget=json.loads(Path('/il/budget.json').read_text())
-assert budget['total_steps'] in (120000,240000)
+assert budget['total_steps'] in (120000,240000,250000)
 manifest=Path(phase['manifest'])
 assert hashlib.sha256(manifest.read_bytes()).hexdigest()==phase['manifest_sha256']
 ''')
@@ -26,6 +26,8 @@ replace('    policy, processor, heads, teachers = load_models', '''    normal=[[
     exposure=Counter()
     policy, processor, heads, teachers = load_models''')
 replace('max(0, s-500)/9500',"max(0, s-500)/(budget['total_steps']-500)")
+replace('lambda s: min(1, (s+1)/500) *\n                                             (.5+.5*math.cos(math.pi*max(0, s-500)/(budget[\'total_steps\']-500)))',
+        "lambda s: __import__('lr_schedule').scale(s, budget)")
 replace('sched.load_state_dict(ck["scheduler"])','''sched.load_state_dict(ck["scheduler"])
         previous_lr=[g['lr'] for g in opt.param_groups]
         sched.base_lrs=[2e-6,2e-5]

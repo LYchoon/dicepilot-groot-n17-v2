@@ -94,3 +94,12 @@ The selection JSON records both latest and best steps, plus all seven task rates
 A `STOP` file in the training directory requests a stop at the next segment
 boundary. This does not interrupt an optimizer step or make the cloud instance
 stop billing.
+
+An optional `extend_run.py` queues the requested extension to **250,000 total
+optimizer steps** at the currently running segment's **70,000** boundary.
+It uses a marked STOP request, waits for the existing chain lock, verifies the
+saved optimizer/scheduler step, backs up the active configuration, and resumes
+automatically. The extended cosine starts at exactly the saved 70,000 LR and
+decays to zero at 250,000; it does not restart warmup or reset optimizer/RNG.
+`extension_pending.json` distinguishes waiting from activated. Do not launch
+duplicate extension jobs or remove its marked STOP while it is waiting.
