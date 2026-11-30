@@ -1,0 +1,6 @@
+[
+ {"at_s":0.5,"command":"start","task":"L1","prompt":"move red die to target"},
+ {"at_s":1.5,"command":"takeover","reason":"grasp missed"},
+ {"at_s":1.8,"command":"align"},
+ {"at_s":3.5,"command":"done","path_clear":true,"object_released":true}
+]

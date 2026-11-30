@@ -1,0 +1,26 @@
+{
+  "kind": "independent_offline_software_review_not_motion_authorization",
+  "status": "pass_offline_only",
+  "tests_passed": 31,
+  "thor_inference_tested": false,
+  "physical_robot_tested": false,
+  "reviewed_at": "2026-11-29T23:56:27.476284+08:00",
+  "code_sha256": {
+    "cli.py": "ef80563e9331dcc53073d4b736b687c9111fe1c3fbe3e4f44e6b633849a910ac",
+    "controller.py": "7675413f0646e6ae0c9587fd48fcca1d77bfc3cc683b4f279eb94ca6ccf7a81e",
+    "dataset.py": "798e598b74f44802170c9991085dc92719fee650c1cc5052610f95322c696e05",
+    "hardware_adapter.py": "e42026c58772301d3b0a06517b0eece3ae79cdeb04ecdc7b5fbf8c1f681a93d0",
+    "make_probe_request.py": "cf0842b6c4d1959e9582a86c32593c5557f618d8c6aa4e0f852f605dccbbad86",
+    "mock_adapter.py": "c729692766e8af00f800ef231bdc3982d96019a857b8a93b70a854972fcf76e5",
+    "policy_adapter.py": "a7692ea9e6a83257dfe8c218d5f15507f8819c1ed7ee0176b37d58de4f46a4b7",
+    "preflight.py": "eb2953a326ca6943a03462f8e61e0f55f59faaa378bbf989498d5ea3f71d9a2c",
+    "prepare_checkpoint.py": "3c51bc20776a96c47a7ce02ffa4a8712e05de5c8bbec2dcd9395c7a396da1143",
+    "prepare_validation_report.py": "6025858d9f2dd027aa348529479ba1df3da98fa5a0572d0ca5ac10895e70ad7b",
+    "recording.py": "287c5c7904a359fd44f48017852b6aebed176f0fe63ad955513a406bdec9012b",
+    "test_adapters.py": "a97cf76879aa51f86b0bd236c521799b194577a00d0d3dd2412a3af6e0d70d56",
+    "test_controller.py": "a0a2d8503f410d0cdd5ad1cb8d7062069e4c5e43a701f5877a7a37690226c9fe",
+    "test_review.py": "10e6377fb1be3d165ae072dceb9c6fe3e555f349551498b3d5606ef195388529"
+  },
+  "e2e": "test_runs/review_final",
+  "review_document": "REVIEW.md"
+}

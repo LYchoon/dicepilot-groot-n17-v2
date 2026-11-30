@@ -1,0 +1,130 @@
+{
+  "factory": "hardware_adapter:factory",
+  "min_free_gib": 10,
+  "control_port": 8765,
+  "policy": {
+    "kind": "bc",
+    "base_dir": "models/base",
+    "weights_dir": "models/dicepilot",
+    "checkpoint": "snapshots/REPLACE.safetensors",
+    "checkpoint_sha256": "REPLACE"
+  },
+  "hardware": {
+    "motion_mode": "read_only",
+    "motion_authorized": false,
+    "checkpoint_sha256": "REPLACE",
+    "real_validation_report": "real_validation.json",
+    "lerobot_version": "REPLACE",
+    "serial_timeout_ms": null,
+    "onsite_calibration_confirmed": false,
+    "onsite_low_speed_confirmed": false,
+    "units": "lerobot_m100_100_gripper_0_100",
+    "joint_names": [
+      "shoulder_pan",
+      "shoulder_lift",
+      "elbow_flex",
+      "wrist_flex",
+      "wrist_roll",
+      "gripper"
+    ],
+    "follower": {
+      "port": "REPLACE",
+      "id": "REPLACE",
+      "calibration_file": "REPLACE.json",
+      "calibration_sha256": "REPLACE"
+    },
+    "leader": {
+      "port": "REPLACE",
+      "id": "REPLACE",
+      "calibration_file": "REPLACE.json",
+      "calibration_sha256": "REPLACE"
+    }
+  },
+  "cameras": {
+    "side": {
+      "device": "REPLACE_SIDE_DEVICE",
+      "width": null,
+      "height": null,
+      "fps": 30,
+      "color": "RGB"
+    },
+    "wrist": {
+      "device": "REPLACE_WRIST_DEVICE",
+      "width": null,
+      "height": null,
+      "fps": 30,
+      "color": "RGB"
+    }
+  },
+  "controller": {
+    "motion_mode": "read_only",
+    "checkpoint": {
+      "sha256": "REPLACE",
+      "name": "REPLACE_CHECKPOINT_NAME"
+    },
+    "execute_steps": 8,
+    "joint_limits": [
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ],
+      [
+        null,
+        null
+      ]
+    ],
+    "max_speed": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "retreat_speed": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "alignment_tolerance": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "waypoint_tolerance": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "retreat_waypoints": [],
+    "camera_max_age_ms": null,
+    "state_max_age_ms": null,
+    "response_max_age_ms": null,
+    "motor_busy_max_ms": null
+  }
+}

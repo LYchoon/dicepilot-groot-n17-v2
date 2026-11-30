@@ -53,3 +53,13 @@ actions = predict(policy, side_rgb, wrist_rgb, joint_state, instruction)
 將八列目標依資料收集的控制週期送進既有機器人介面，再取得新影像與關節狀態。部署端需沿用既有 SO-101 校準及相機配置。
 
 推論範例支援輸出動作。Jetson Thor 的實機控制迴圈與端到端成功率仍需在部署環境驗證。NVIDIA 基礎模型與相依模型適用各自的授權條款。
+
+## Jetson Thor 實機測試與人工接管工具
+
+新增 [thor/](thor/README.md)：SO-101 leader 對齊接管、持續雙相機錄製、人工修正資料匯出及排除 S0 的七任務統計。
+
+- [安裝、權重準備與現場設定](thor/ADAPTERS.md)
+- [操作與無馬達示範](thor/README.md)
+- [測試結果](thor/TEST_RESULTS.md)與[獨立審核](thor/REVIEW.md)
+
+31 項離線測試通過；尚未驗證 Thor CUDA 推論或實體手臂。真機設定預設禁止模型下發動作，須先完成現場驗證。原 infer.py 保持不變。

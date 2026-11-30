@@ -1,0 +1,32 @@
+[
+  {
+    "file": "window_spec.py",
+    "source": "history_future_20261129/window_spec.py",
+    "source_sha256": "b14d11fdbb2157c9caa0903d66e5b75279a941de9f8cd48224cbbfcdfca06e71",
+    "copied_sha256": "b14d11fdbb2157c9caa0903d66e5b75279a941de9f8cd48224cbbfcdfca06e71"
+  },
+  {
+    "file": "bc_infer.py",
+    "source": "dicepilot-groot-n17-v2/infer.py",
+    "source_sha256": "51e58cd08e2f448ab2fe07677cffbc0844277021600a1d6856b4499b3f381823",
+    "copied_sha256": "51e58cd08e2f448ab2fe07677cffbc0844277021600a1d6856b4499b3f381823"
+  },
+  {
+    "file": "history_inputs.py",
+    "source": "history_future_20261129/history_inputs.py",
+    "source_sha256": "47ecb179b8bc250062382a35c18c94159f59300e5fc1e3b3bc74fe46ae88cc39",
+    "copied_sha256": "47ecb179b8bc250062382a35c18c94159f59300e5fc1e3b3bc74fe46ae88cc39"
+  },
+  {
+    "file": "future_action_head.py",
+    "source": "history_future_20261129/future_action_head.py",
+    "source_sha256": "08e96b415152850a5881736f3ed899d3bebf137158d2ff9e40a2c3ee6c8035c3",
+    "copied_sha256": "08e96b415152850a5881736f3ed899d3bebf137158d2ff9e40a2c3ee6c8035c3"
+  },
+  {
+    "file": "future_tokens.py",
+    "source": "history_future_20261129/future_tokens.py",
+    "source_sha256": "06825e7414e78d1837d8da148407a61bcea0233cd13f31754b5d6ffbcb64705b",
+    "copied_sha256": "06825e7414e78d1837d8da148407a61bcea0233cd13f31754b5d6ffbcb64705b"
+  }
+]

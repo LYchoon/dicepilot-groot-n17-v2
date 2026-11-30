@@ -2,3 +2,17 @@ __pycache__/
 *.safetensors
 *.pt
 .venv/
+
+# Local deployment recordings, credentials and hardware configuration
+thor/recordings/
+thor/test_runs/
+thor/exports/
+thor/models/
+thor/snapshots/
+thor/real.json
+thor/real-*.json
+thor/real_validation*.json
+thor/inference_probe*.json
+thor/probe_request*.json
+thor/environment*.json
+*.token

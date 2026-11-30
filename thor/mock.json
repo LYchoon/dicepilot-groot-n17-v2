@@ -1,0 +1,91 @@
+{
+  "factory": "mock_adapter:factory",
+  "mock_camera": {
+    "width": 96,
+    "height": 64
+  },
+  "mock_policy": {
+    "latency_s": 0.05
+  },
+  "controller": {
+    "checkpoint": {
+      "sha256": "mock-only-not-a-real-model",
+      "name": "mock"
+    },
+    "execute_steps": 8,
+    "joint_limits": [
+      [
+        -100,
+        100
+      ],
+      [
+        -100,
+        100
+      ],
+      [
+        -100,
+        100
+      ],
+      [
+        -100,
+        100
+      ],
+      [
+        -100,
+        100
+      ],
+      [
+        0,
+        100
+      ]
+    ],
+    "max_speed": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "retreat_speed": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "alignment_tolerance": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "waypoint_tolerance": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "retreat_waypoints": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "camera_max_age_ms": 150,
+    "state_max_age_ms": 150,
+    "response_max_age_ms": 2000,
+    "motor_busy_max_ms": 100
+  },
+  "min_free_gib": 1,
+  "control_port": 0
+}
