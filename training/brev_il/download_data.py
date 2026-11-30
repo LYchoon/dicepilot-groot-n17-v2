@@ -44,7 +44,7 @@ for name, repo, revision in [
     snapshot_download(repo, repo_type='dataset', revision=revision,
                       local_dir=workspace / 'dicepilot_b/code/data' / name)
 snapshot_download('LY0613/dicepilot-runtime-assets-20261130', repo_type='dataset',
-                  revision='86569eb66d44031ebfe4eb014e3dc2255b530e8a', local_dir=workspace)
+                  revision='41a74b7ba4178729da3a1df09f116f6d6a087a51', local_dir=workspace)
 snapshot_download('LY0613/dicepilot-groot-n17-v2',
                   revision='b0eabae218fa27375118eb30c18254c7e9cf1373',
                   allow_patterns=['checkpoints/bc-step45000/*', 'checkpoints/bc-step65000/*', 'experiments/*'],

@@ -33,6 +33,9 @@ replace('sched.load_state_dict(ck["scheduler"])','''sched.load_state_dict(ck["sc
             group['initial_lr']=rate
         for group, rate in zip(opt.param_groups, sched.get_lr()):
             group['lr']=rate
+        assert previous_lr == [g['lr'] for g in opt.param_groups], 'Resume changed learning rates'
+        assert sched.last_epoch == ck['step'], 'Scheduler step mismatch'
+        assert all(int(v['step']) == ck['step'] for v in opt.state.values()), 'Optimizer step mismatch'
         if 'phase' in ck:
             previous=ck['phase']
             if previous['manifest_sha256'] != phase['manifest_sha256']:
@@ -85,6 +88,8 @@ replace('''            # A validation worker can read the policy-only candidate 
                 torch.save(named,candidate.with_suffix('.tmp'))
                 os.replace(candidate.with_suffix('.tmp'),candidate)''')
 replace('if 64 % microbatch:','if 4 % microbatch:')
+replace('ck = torch.load(last, map_location="cpu", weights_only=False)',
+        'ck = torch.load(last, map_location="cpu", mmap=True, weights_only=False)')
 replace('Microbatch must divide effective batch 64','Microbatch must divide effective batch 4')
 replace('range(64 // microbatch)','range(4 // microbatch)')
 replace('(loss * microbatch/64).backward()','(loss * microbatch/4).backward()')
