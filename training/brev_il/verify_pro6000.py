@@ -39,6 +39,10 @@ for ck, step in [(middle,121002),(last,121003)]:
     assert any(not torch.equal(v,source['policy'][k]) for k,v in ck['policy'].items())
 assert last['sampler'] != middle['sampler']
 gate=json.loads((r/'migration_passed.json').read_text())
+gate['historical_measurements'] = gate.pop('measurements', [])
+gate.pop('auxiliary_heads_updated', None)
+gate['verified_step'] = 121003
+gate['note'] = 'PRO6000 resume verified from step 121000; historical measurements belong to the earlier step-65000 migration'
 gate.update(pro6000_resume_verified=True,gpu_resume_verified=True,effective_batch=64,
     resumed_from_step=121000,tested_step=121003,auxiliary_heads_frozen=True,
     optimizer_scheduler_preserved=True, source_code_and_indices_verified=True)
