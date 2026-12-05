@@ -67,6 +67,7 @@ def evaluate(step):
 
 
 def retain():
+    budget = json.loads((root/'budget.json').read_text())
     reports = [score(json.loads(path.read_text())) for path in root.glob('validation50-epoch-*.json')]
     best = max(reports, key=lambda row: (row['success_rate'], -row['step']))
     latest = max(reports, key=lambda row: row['step'])
@@ -83,6 +84,8 @@ def retain():
     # are redundant with resumable last unless selected as best.
     for path in weights.glob('candidate-*.pt'):
         step = int(path.stem.split('-')[1])
+        if not budget.get('validation_enabled', True) and step % 5000 == 0:
+            continue  # Save for explicitly requested lab evaluation.
         if step > 65003 and step != best['step']:
             path.unlink()
     print(json.dumps(dict(best=best, latest=latest)), flush=True)
@@ -96,7 +99,8 @@ def main():
     assert gate['fixed_cases_verified']
     assert gate['source_step'] == 65000
     budget = json.loads((root/'budget.json').read_text())
-    assert budget['effective_batch'] == 64 and budget['microbatch'] == 4
+    assert budget['effective_batch'] == 64 and 64 % budget['microbatch'] == 0
+    assert budget['gradient_accumulation_steps'] == 64 // budget['microbatch']
     worker(['-c', "import torch,json; from pathlib import Path; c=torch.load('/il/weights/last.pt',map_location='cpu',mmap=True,weights_only=False); Path('/il/resume_step.json').write_text(json.dumps({'step':c['step']}))"])
     current = json.loads((root/'resume_step.json').read_text())['step']
     latest_report = max(root.glob('validation50-epoch-*.json'),
@@ -111,16 +115,17 @@ def main():
         check_stop()
         if target > current:
             write('migration_status.json', dict(status='training', target_step=target, time=time.time(),
-                  next_validation_step=min(((current//5000)+1)*5000,budget['training_stop_step'])))
+                  next_validation_step=(min(((current//5000)+1)*5000,budget['training_stop_step'])
+                                        if budget.get('validation_enabled', True) else None)))
             started = time.monotonic()
-            worker(['/il/continue.py', '--output', '/il/weights', '--microbatch', '4', '--steps', str(target)])
+            worker(['/il/continue.py', '--output', '/il/weights', '--microbatch', str(budget['microbatch']), '--steps', str(target)])
             elapsed = time.monotonic()-started
             write('throughput.json', dict(start_step=current, end_step=target, seconds=elapsed,
                   seconds_per_step=elapsed/(target-current), includes_load_and_checkpoint_save=True))
             current = target
         check_stop()
         due = target % schedule['interval_steps'] == 0
-        if (due or target == budget['training_stop_step'] or target in budget.get('extra_validation_steps', [])) and not (root/f'validation50-epoch-{target}.json').exists():
+        if budget.get('validation_enabled', True) and (due or target == budget['training_stop_step'] or target in budget.get('extra_validation_steps', [])) and not (root/f'validation50-epoch-{target}.json').exists():
             write('migration_status.json', dict(status='validating', step=target, time=time.time()))
             evaluate(target)
             schedule['last_completed_at'] = time.time()

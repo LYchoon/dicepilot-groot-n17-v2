@@ -90,6 +90,7 @@ replace('''        if step == 1 or step % 10 == 0:
                 gradient_norm=float(norm),seconds=time.monotonic()-step_started,
                 peak_allocated_gib=torch.cuda.max_memory_allocated()/2**30,
                 peak_reserved_gib=torch.cuda.max_memory_reserved()/2**30,
+                microbatch=microbatch,gradient_accumulation_steps=64//microbatch,
                 phase=phase['name'],new_sampled_chunks=sum(exposure.values()),
                 lr=[g['lr'] for g in opt.param_groups])),flush=True)''')
 replace('ck = dict(step=step, weights=weights, policy=named, heads=heads.state_dict(),',
@@ -97,7 +98,7 @@ replace('ck = dict(step=step, weights=weights, policy=named, heads=heads.state_d
 replace('''            # A validation worker can read the policy-only candidate independently of training.
             candidate = output / f"candidate-{step}.pt"
             torch.save(named, candidate.with_suffix(".tmp"))
-            os.replace(candidate.with_suffix(".tmp"), candidate)''','''            if step==steps:
+            os.replace(candidate.with_suffix(".tmp"), candidate)''','''            if step==steps and (step%5000==0 or step==budget['training_stop_step']):
                 candidate=output/f'candidate-{step}.pt'
                 torch.save(named,candidate.with_suffix('.tmp'))
                 os.replace(candidate.with_suffix('.tmp'),candidate)''')
