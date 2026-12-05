@@ -36,6 +36,11 @@ def group(row):
 
 
 def main():
+    diagnostic_marker=Path('/rl/ppo_reward_v2_20261128/diagnostic_request.json')
+    diagnostic=None
+    if diagnostic_marker.exists():
+        request=json.loads(diagnostic_marker.read_text())
+        diagnostic=open(request['output'],'a',buffering=1)
     count = args.count
     scene = DicePilotScene(SceneSpec(), num_envs=count, n_dice=5, cams=["side","wrist"],
                            device=args.device, materials=["wood"]*count)
@@ -56,6 +61,18 @@ def main():
     groups = ["L1","L2","CW","CCW","S0","S1","S2","S4"]
     def obs():
         o=env.observe()
+        if diagnostic is not None and request.get('video_seeds'):
+            for i,case in enumerate(cases or []):
+                if case['seed'] not in request['video_seeds']: continue
+                folder=Path(request['video_dir'])/f"{case['task']}-{case['seed']}"
+                folder.mkdir(parents=True,exist_ok=True)
+                frame=folder/f"{int(ticks[i]):06d}.jpg"
+                if not frame.exists():
+                    views=[Image.fromarray(o['images'][k][i]).resize((640,480)) for k in ['side','wrist']]
+                    combined=Image.new('RGB',(1280,480))
+                    combined.paste(views[0],(0,0));combined.paste(views[1],(640,0))
+                    combined.save(frame,quality=85)
+
         images = {}
         for name, frames in o["images"].items():
             images[name] = []
@@ -98,7 +115,7 @@ def main():
                                 label=cases[i]["task"] if cases else groups[(index+offset)%len(groups)]
                                 pool=tables["train" if split=="seen" else split][label]
                                 if cases:
-                                    assert split=="validation"
+                                    assert split in ("validation","seen")
                                     rec=next(r for r in pool if r["episode_index"]==cases[i]["episode"])
                                     assert rec is raw[cases[i]["source"]][cases[i]["episode"]]
                                 else:
@@ -136,6 +153,8 @@ def main():
                                 for i in np.flatnonzero(~done):
                                     ticks[i]+=1
                                     report=env.check(i)
+                                    if diagnostic is not None and cases is not None:
+                                        diagnostic.write(json.dumps(dict(case=cases[i],tick=int(ticks[i]),report=report))+'\n')
                                     streak[i]=streak[i]+1 if report["success"] else 0
                                     if streak[i]>=15 or ticks[i]>=limits[i] or t==7:
                                         phi[i]=0. if streak[i]>=15 else potential(i,report)
