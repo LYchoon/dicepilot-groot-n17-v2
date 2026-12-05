@@ -29,8 +29,13 @@ assert source['step'] % 1000 == 0 and source['optimizer_origin_step'] == 100000
 last = root/'weights/last.pt'
 identity = (last.stat().st_ino, last.stat().st_size, last.stat().st_mtime_ns)
 (bench/'weights').mkdir(exist_ok=True)
-os.link(last, bench/'weights/last.pt')
+if (bench/'weights/last.pt').exists():
+    assert os.path.samefile(last, bench/'weights/last.pt')
+else:
+    os.link(last, bench/'weights/last.pt')
 wrapper = '''from pathlib import Path
+import sys
+sys.path.insert(0, '/il')
 text=Path('/il/continue.py').read_text()
 text=text.replace('if step<=65010 or step==start+1 or step%10==0:', 'if True:')
 marker="exec(compile(source,'/work/code/v2_train.py','exec'),{'__name__':'__main__'})"
