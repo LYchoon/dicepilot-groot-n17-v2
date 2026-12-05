@@ -8,6 +8,7 @@ from pathlib import Path
 workspace = Path.home() / 'workspace'
 recipe = Path(__file__).resolve().parent
 root = workspace / 'dicepilot_il_120k_20261128'
+(root/'weights').mkdir(parents=True, exist_ok=True)
 manifest = workspace / 'dicepilot_augmentation_20261127/il_manifest_2888/episodes.json'
 phase = json.loads((root/'phase.json').read_text())
 assert hashlib.sha256(manifest.read_bytes()).hexdigest() == phase['manifest_sha256']
