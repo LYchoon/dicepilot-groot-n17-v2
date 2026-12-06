@@ -62,6 +62,9 @@ def main():
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--base', type=Path, required=True)
     parser.add_argument('--revision', required=True)
+    parser.add_argument('--gpu', type=int, default=0)
+    parser.add_argument('--steps', type=int, nargs='+', default=[100000,122000,123000])
+    parser.add_argument('--cases', type=Path)
     args = parser.parse_args()
     root, base = args.root, args.base
     root.mkdir(parents=True, exist_ok=True)
@@ -70,26 +73,28 @@ def main():
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     index = Path('/mnt/HDD4/LY/projects/dicepilot_history_future_20261129/sim/original_episodes.json')
     assert hashlib.sha256(index.read_bytes()).hexdigest() == '8a329bda54f50d450baf56e0722928c29f991bd0310ebc7ee371271e8e1bb5fd'
-    cases = make_cases(json.loads(index.read_text()))
+    cases = json.loads(args.cases.read_text()) if args.cases else make_cases(json.loads(index.read_text()))
+    assert len(cases)==len({c['seed'] for c in cases})
+    n = len(cases)
     case_text = json.dumps(cases, indent=2)
     cases_sha = hashlib.sha256(case_text.encode()).hexdigest()
     if (root/'cases.json').exists():
         assert (root/'cases.json').read_text() == case_text
     else:
         (root/'cases.json').write_text(case_text)
-    steps = [100000, 122000, 123000]
-    write(root/'protocol.json', dict(steps=steps, n_per_task=50, n_per_checkpoint=350,
+    steps = args.steps
+    write(root/'protocol.json', dict(steps=steps, n_per_task={t:sum(c['task']==t for c in cases) for t in TASKS}, n_per_checkpoint=n,
         confidence_level=.95, interval='Wilson score; overall pooled approximation for balanced strata',
         estimand='equal-weight seven-task success on the existing validation scene pools',
         sample_with_replacement=True, distinct_seed_per_trial=True, seed_start=1900000,
         identical_cases_across_checkpoints=True, cases_sha256=cases_sha,
-        flow_steps=4, execute_steps=8, gpu=0, revision=args.revision,
+        flow_steps=4, execute_steps=8, gpu=args.gpu, revision=args.revision,
         unique_scenes={t: len({(c['source'],c['episode']) for c in cases if c['task']==t}) for t in TASKS}))
     for step in steps:
         r = root/f'step-{step}'
         for name in ['code','weights','results','sim']:
             (r/name).mkdir(parents=True, exist_ok=True)
-        output = r/'results'/f'validation350-epoch-{step}.json'
+        output = r/'results'/f'validation{n}-epoch-{step}.json'
         sim = None
         try:
             if not output.exists():
@@ -111,15 +116,22 @@ def main():
         tmp_progress.write_text(json.dumps(results))
         tmp_progress.replace(progress)
         print(json.dumps(dict(validation_epoch=''', 1)
-                source = source.replace('total=50', 'total=len(cases)').replace('validation50-epoch-', 'validation350-epoch-')
+                source = source.replace('total=50', 'total=len(cases)').replace('validation50-epoch-', f'validation{n}-epoch-')
                 compile(source, 'validation50.py', 'exec')
                 (r/'code/validation50.py').write_text(source)
                 for name in ['exec_sim.sh','launch_sim.sh','evaluate.sh']:
-                    (r/name).write_text((base/name).read_text().replace(str(base),str(r)).replace('--step 122000',f'--step {step}'))
+                    text=(base/name).read_text().replace(str(base),str(r)).replace('--step 122000',f'--step {step}')
+                    text=text.replace('CUDA_VISIBLE_DEVICES=0',f'CUDA_VISIBLE_DEVICES={args.gpu}')
+                    text=text.replace('/renderer/activeGpu=0',f'/renderer/activeGpu={args.gpu}')
+                    for cache in ['home','kit-cache','kit-logs','kit-data','tmp-runtime','cache-kit']:
+                        dest=r/'isolated-sim'/cache
+                        dest.mkdir(parents=True,exist_ok=True)
+                        text=text.replace('$S/'+cache,str(dest))
+                    (r/name).write_text(text)
                 diagnostic_summary=(base/'code/summarize.py').read_text().replace(str(base),str(r))
                 diagnostic_summary=diagnostic_summary.replace('diagnostic-122000.jsonl',f'diagnostic-{step}.jsonl')
-                diagnostic_summary=diagnostic_summary.replace('validation50-epoch-','validation350-epoch-')
-                diagnostic_summary=diagnostic_summary.replace('len(result)==45','len(result)==350').replace("'n':45", "'n':350")
+                diagnostic_summary=diagnostic_summary.replace('validation50-epoch-',f'validation{n}-epoch-')
+                diagnostic_summary=diagnostic_summary.replace('len(result)==45',f'len(result)=={n}').replace("'n':45", f"'n':{n}")
                 (r/'code/summarize.py').write_text(diagnostic_summary)
                 if not (r/'model').exists():
                     (r/'model').symlink_to(base/'model', target_is_directory=True)
@@ -136,8 +148,8 @@ def main():
                     for block in iter(lambda:stream.read(8*1024**2),b''):digest.update(block)
                 assert weight.stat().st_size==metadata.size and digest.hexdigest()==metadata.lfs.sha256
                 write(r/'weight_verified.json',dict(step=step,sha256=digest.hexdigest(),revision=args.revision))
-                write(root/'status.json',dict(state='waiting_for_gpu0',step=step,time=time.time()))
-                while int(subprocess.check_output(['nvidia-smi','-i','0','--query-gpu=memory.used','--format=csv,noheader,nounits'],text=True).strip())>1000:
+                write(root/'status.json',dict(state=f'waiting_for_gpu{args.gpu}',step=step,time=time.time()))
+                while int(subprocess.check_output(['nvidia-smi','-i',str(args.gpu),'--query-gpu=memory.used','--format=csv,noheader,nounits'],text=True).strip())>1000:
                     time.sleep(30)
                 (r/'sim/env.sock').unlink(missing_ok=True)
                 with (r/'sim.log').open('w') as log:
@@ -147,12 +159,12 @@ def main():
                     if sim.poll() is not None:raise RuntimeError('Simulator exited')
                     if time.monotonic()>deadline:raise TimeoutError('Simulator startup')
                     time.sleep(5)
-                write(root/'status.json',dict(state='evaluating',step=step,n=350,time=time.time()))
+                write(root/'status.json',dict(state='evaluating',step=step,n=n,time=time.time()))
                 with (r/'evaluation.log').open('a') as log:
                     subprocess.run(['bash',str(r/'evaluate.sh')],stdout=log,stderr=subprocess.STDOUT,check=True)
                 subprocess.run(['python3',str(r/'code/summarize.py'),str(step)],check=True,stdout=subprocess.DEVNULL)
             report=json.loads(output.read_text());rows=report['cases']
-            assert len(rows)==350 and [{k:c[k] for k in cases[0]} for c in rows]==cases
+            assert len(rows)==n and [{k:c[k] for k in cases[0]} for c in rows]==cases
             summary=dict(step=step,overall=summarize(rows),by_task={t:summarize([c for c in rows if c['task']==t]) for t in TASKS},cases_sha256=cases_sha,confidence_level=.95)
             write(r/'summary-ci95.json',summary)
             comparisons=[json.loads(p.read_text()) for p in root.glob('step-*/summary-ci95.json')]
