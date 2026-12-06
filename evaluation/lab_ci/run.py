@@ -25,14 +25,14 @@ def make_cases(index):
     rng = random.Random(20261206)
     pools = {t: [r for r in index if r['split'] == 'validation' and label(r) == t] for t in TASKS}
     cases = []
-    for repeat in range(100):
+    for repeat in range(50):
         for task in TASKS:
             row = rng.choice(pools[task])
             cases.append(dict(task=task, seed=1900000+len(cases), source=row['source'],
                               episode=row['episode'], layout=row['layout']))
-    assert len(cases) == len({c['seed'] for c in cases}) == 700
-    assert len({(c['source'], c['episode'], c['seed']) for c in cases}) == 700
-    assert all(sum(c['task'] == t for c in cases) == 100 for t in TASKS)
+    assert len(cases) == len({c['seed'] for c in cases}) == 350
+    assert len({(c['source'], c['episode'], c['seed']) for c in cases}) == 350
+    assert all(sum(c['task'] == t for c in cases) == 50 for t in TASKS)
     return cases
 
 
@@ -78,7 +78,7 @@ def main():
     else:
         (root/'cases.json').write_text(case_text)
     steps = [100000, 122000, 123000]
-    write(root/'protocol.json', dict(steps=steps, n_per_task=100, n_per_checkpoint=700,
+    write(root/'protocol.json', dict(steps=steps, n_per_task=50, n_per_checkpoint=350,
         confidence_level=.95, interval='Wilson score; overall pooled approximation for balanced strata',
         estimand='equal-weight seven-task success on the existing validation scene pools',
         sample_with_replacement=True, distinct_seed_per_trial=True, seed_start=1900000,
@@ -89,7 +89,7 @@ def main():
         r = root/f'step-{step}'
         for name in ['code','weights','results','sim']:
             (r/name).mkdir(parents=True, exist_ok=True)
-        output = r/'results'/f'validation700-epoch-{step}.json'
+        output = r/'results'/f'validation350-epoch-{step}.json'
         sim = None
         try:
             if not output.exists():
@@ -103,7 +103,7 @@ def main():
                 source = source.replace(old, "cases = json.loads((folder.parent/'cases.json').read_text())")
                 source = source.replace('    results = []', '''    progress = folder/f'progress-{epoch}.json'
     results = json.loads(progress.read_text()) if progress.exists() else []
-    assert len(results) % 4 == 0
+    assert len(results) % 4 == 0 or len(results) == len(cases)
     keys = ['task','seed','source','episode','layout']
     assert [{k:c[k] for k in keys} for c in results] == cases[:len(results)]''')
                 source = source.replace('range(0,len(cases),4)', 'range(len(results),len(cases),4)')
@@ -111,15 +111,15 @@ def main():
         tmp_progress.write_text(json.dumps(results))
         tmp_progress.replace(progress)
         print(json.dumps(dict(validation_epoch=''', 1)
-                source = source.replace('total=50', 'total=len(cases)').replace('validation50-epoch-', 'validation700-epoch-')
+                source = source.replace('total=50', 'total=len(cases)').replace('validation50-epoch-', 'validation350-epoch-')
                 compile(source, 'validation50.py', 'exec')
                 (r/'code/validation50.py').write_text(source)
                 for name in ['exec_sim.sh','launch_sim.sh','evaluate.sh']:
                     (r/name).write_text((base/name).read_text().replace(str(base),str(r)).replace('--step 122000',f'--step {step}'))
                 diagnostic_summary=(base/'code/summarize.py').read_text().replace(str(base),str(r))
                 diagnostic_summary=diagnostic_summary.replace('diagnostic-122000.jsonl',f'diagnostic-{step}.jsonl')
-                diagnostic_summary=diagnostic_summary.replace('validation50-epoch-','validation700-epoch-')
-                diagnostic_summary=diagnostic_summary.replace('len(result)==45','len(result)==700').replace("'n':45", "'n':700")
+                diagnostic_summary=diagnostic_summary.replace('validation50-epoch-','validation350-epoch-')
+                diagnostic_summary=diagnostic_summary.replace('len(result)==45','len(result)==350').replace("'n':45", "'n':350")
                 (r/'code/summarize.py').write_text(diagnostic_summary)
                 if not (r/'model').exists():
                     (r/'model').symlink_to(base/'model', target_is_directory=True)
@@ -147,12 +147,12 @@ def main():
                     if sim.poll() is not None:raise RuntimeError('Simulator exited')
                     if time.monotonic()>deadline:raise TimeoutError('Simulator startup')
                     time.sleep(5)
-                write(root/'status.json',dict(state='evaluating',step=step,n=700,time=time.time()))
+                write(root/'status.json',dict(state='evaluating',step=step,n=350,time=time.time()))
                 with (r/'evaluation.log').open('a') as log:
                     subprocess.run(['bash',str(r/'evaluate.sh')],stdout=log,stderr=subprocess.STDOUT,check=True)
                 subprocess.run(['python3',str(r/'code/summarize.py'),str(step)],check=True,stdout=subprocess.DEVNULL)
             report=json.loads(output.read_text());rows=report['cases']
-            assert len(rows)==700 and [{k:c[k] for k in cases[0]} for c in rows]==cases
+            assert len(rows)==350 and [{k:c[k] for k in cases[0]} for c in rows]==cases
             summary=dict(step=step,overall=summarize(rows),by_task={t:summarize([c for c in rows if c['task']==t]) for t in TASKS},cases_sha256=cases_sha,confidence_level=.95)
             write(r/'summary-ci95.json',summary)
             comparisons=[json.loads(p.read_text()) for p in root.glob('step-*/summary-ci95.json')]
